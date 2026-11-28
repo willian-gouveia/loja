@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Configurações da Marca</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header glass-panel">
+    <div class="brand-area">
+      <div class="brand-logo">⚙️</div>
+      <h1 style="font-size: 1.2rem;">Configurações do Sistema</h1>
+    </div>
+    <div class="header-controls">
+      <button class="btn btn-outline" id="themeToggleBtn">☀️ Light</button>
+      <a href="index.html" class="btn btn-accent">← Voltar ao PDV</a>
+    </div>
+  </header>
+
+  <main style="max-width: 600px; margin: 20px auto; padding: 0 16px;">
+    <form id="settingsForm" class="glass-panel" style="padding: 24px; display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="color: var(--accent); font-size: 1.15rem;">Dados da Empresa (Cupom, Relatórios e vCard)</h2>
+      
+      <div>
+        <label style="font-size:0.85rem;">Nome da Marca</label>
+        <input type="text" id="setBrandName" placeholder="Sua Marca" required />
+      </div>
+      <div>
+        <label style="font-size:0.85rem;">CNPJ</label>
+        <input type="text" id="setCnpj" placeholder="00.000.000/0001-00" />
+      </div>
+      <div>
+        <label style="font-size:0.85rem;">E-mail</label>
+        <input type="email" id="setEmail" placeholder="contato@suamarca.com" />
+      </div>
+      <div>
+        <label style="font-size:0.85rem;">Chave PIX / Telefone WhatsApp (com DDI, ex: 5521999999999)</label>
+        <input type="text" id="setPixPhone" placeholder="5521999999999" required />
+      </div>
+      <div>
+        <label style="font-size:0.85rem;">Endereço Completo</label>
+        <input type="text" id="setAddress" placeholder="Rua Exemplo, 123 - Cidade/UF" />
+      </div>
+      <div>
+        <label style="font-size:0.85rem;">Observações do Cartão</label>
+        <textarea id="setObs" rows="2" placeholder="Horário de atendimento, entregas..."></textarea>
+      </div>
+      <div>
+        <label style="font-size:0.85rem; color: var(--accent);">URL do Web App (Google Apps Script)</label>
+        <input type="url" id="setApiUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <button type="submit" class="btn btn-accent" style="margin-top: 8px;">💾 Salvar Configurações</button>
+      <p id="saveFeedback" style="color: var(--success); font-size: 0.9rem; display: none;">Configurações salvas! Elas já refletem no cupom, relatórios e cartão.</p>
+    </form>
+  </main>
+
+  <script>
+    const savedTheme = localStorage.getItem('app_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    const themeBtn = document.getElementById('themeToggleBtn');
+    themeBtn.textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    themeBtn.onclick = () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('app_theme', next);
+      themeBtn.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    };
+
+    const cfg = JSON.parse(localStorage.getItem('brand_settings') || '{}');
+    document.getElementById('setBrandName').value = cfg.nome || 'Sua Marca';
+    document.getElementById('setCnpj').value = cfg.cnpj || '';
+    document.getElementById('setEmail').value = cfg.email || '';
+    document.getElementById('setPixPhone').value = cfg.telefone || '';
+    document.getElementById('setAddress').value = cfg.endereco || '';
+    document.getElementById('setObs').value = cfg.observacoes || '';
+    document.getElementById('setApiUrl').value = localStorage.getItem('gas_api_url') || '';
+
+    document.getElementById('settingsForm').onsubmit = (e) => {
+      e.preventDefault();
+      const updated = {
+        nome: document.getElementById('setBrandName').value.trim() || 'Sua Marca',
+        cnpj: document.getElementById('setCnpj').value.trim(),
+        email: document.getElementById('setEmail').value.trim(),
+        telefone: document.getElementById('setPixPhone').value.replace(/\D/g, ''),
+        pix: document.getElementById('setPixPhone').value.trim(),
+        endereco: document.getElementById('setAddress').value.trim(),
+        observacoes: document.getElementById('setObs').value.trim()
+      };
+      localStorage.setItem('brand_settings', JSON.stringify(updated));
+      const apiUrl = document.getElementById('setApiUrl').value.trim();
+      if (apiUrl) localStorage.setItem('gas_api_url', apiUrl);
+
+      const fb = document.getElementById('saveFeedback');
+      fb.style.display = 'block';
+      setTimeout(() => fb.style.display = 'none', 3000);
+    };
+  </script>
+</body>
+</html>

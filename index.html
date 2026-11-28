@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cartão Digital & PDV WhatsApp</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Cabeçalho -->
+  <header class="app-header glass-panel">
+    <div class="brand-area">
+      <div class="brand-logo" id="brandInitials">SM</div>
+      <div>
+        <h1 id="headerBrandName" style="font-size: 1.2rem;">Sua Marca</h1>
+        <small id="sellerBadge" style="color: var(--text-secondary);">Vendedor: Não identificado</small>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="clock-badge" id="liveClock">--/--/---- --:--:--</div>
+      <button class="btn btn-outline" id="themeToggleBtn">☀️ Light</button>
+      <a href="settings.html" class="btn btn-outline">⚙️ Configurações</a>
+      <button class="btn btn-danger" id="closeSessionBtn">Encerrar Sessão</button>
+    </div>
+  </header>
+
+  <!-- Banner Cartão Digital (vCard) -->
+  <section class="vcard-banner glass-panel">
+    <div class="vcard-info">
+      <h2 id="cardName">Sua Marca</h2>
+      <p id="cardDescription" style="font-size: 0.92rem;">Carregando informações do cartão...</p>
+      <div class="vcard-details">
+        <span id="cardPhone">📞 --</span>
+        <span id="cardAddress">📍 --</span>
+        <span id="cardObs">📝 --</span>
+        <span id="cardPix">💠 PIX: --</span>
+      </div>
+    </div>
+    <div class="vcard-actions">
+      <button class="btn btn-accent" id="downloadVcfBtn">📇 Salvar Contato (.vcf)</button>
+      <button class="btn btn-outline" id="generateLabelsPdfBtn">🏷️ Etiquetas QR Code (PDF)</button>
+    </div>
+  </section>
+
+  <!-- Alerta de Cache / Erro -->
+  <div id="statusBanner" style="display:none; margin: 0 16px 12px; padding: 10px 16px; border-radius: 10px; background: rgba(255,215,0,0.15); border: 1px solid var(--accent); font-size: 0.85rem;"></div>
+
+  <!-- Layout Dividido 55% / 45% -->
+  <main class="main-split">
+    <!-- Painel Esquerdo (55%): Catálogo e Busca -->
+    <section class="panel-left glass-panel">
+      <div class="search-bar-group">
+        <input type="text" id="catalogSearchInput" placeholder="Filtrar catálogo por nome ou código..." />
+      </div>
+      <div class="products-grid" id="productsGrid">
+        <!-- Renderizado via JS -->
+      </div>
+    </section>
+
+    <!-- Painel Direito (45%): Checkout / Carrinho -->
+    <section class="panel-right glass-panel">
+      <h3 style="font-size: 1.05rem;">🛒 Checkout / Carrinho</h3>
+      
+      <!-- Busca rápida para adicionar direto ao carrinho -->
+      <div class="search-bar-group">
+        <input type="text" id="quickAddInput" list="productsDatalist" placeholder="Buscar código ou nome para adicionar..." />
+        <datalist id="productsDatalist"></datalist>
+        <button class="btn btn-accent" id="quickAddBtn">+ Add</button>
+      </div>
+
+      <!-- Lista com barra de rolagem -->
+      <div class="cart-items-container" id="cartItemsContainer">
+        <p style="color: var(--text-secondary); text-align: center; margin-top: 40px;">Carrinho vazio</p>
+      </div>
+
+      <div class="cart-summary">
+        <input type="text" id="customerNameInput" placeholder="Nome do Cliente (opcional)" />
+        <div class="total-row">
+          <span>TOTAL</span>
+          <span id="cartTotalDisplay">R$ 0,00</span>
+        </div>
+        <div class="checkout-buttons">
+          <button class="btn btn-accent" id="openPaymentModalBtn">💵 Finalizar / Cupom</button>
+          <button class="btn btn-outline" id="sendWhatsAppBtn">📲 Pedir no WhatsApp</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Nome do Vendedor (Obrigatório >= 3 caracteres, uma vez por sessão) -->
+  <div class="modal-overlay" id="sellerModal">
+    <div class="modal-box glass-panel">
+      <h2 style="color: var(--accent);">Identificação do Vendedor</h2>
+      <p style="font-size: 0.9rem; color: var(--text-secondary);">
+        Informe seu nome para registrar nas vendas diárias, relatórios PDF e planilha.
+      </p>
+      <input type="text" id="sellerNameInput" placeholder="Digite seu nome (mín. 3 letras)" />
+      <small id="sellerErrorMsg" style="color: var(--danger); display: none;">O nome deve ter pelo menos 3 caracteres.</small>
+      <button class="btn btn-accent" id="saveSellerBtn">Iniciar Sessão</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Pagamento em Dinheiro e Cálculo de Troco -->
+  <div class="modal-overlay" id="paymentModal">
+    <div class="modal-box glass-panel">
+      <h2 style="color: var(--accent);">Pagamento & Troco</h2>
+      <div style="display:flex; justify-content:space-between; font-size:1.1rem;">
+        <span>Total da Venda:</span>
+        <strong id="modalTotalValue">R$ 0,00</strong>
+      </div>
+      <label style="font-size: 0.85rem; color: var(--text-secondary);">Valor Recebido em Dinheiro (R$):</label>
+      <input type="number" step="0.01" id="cashReceivedInput" placeholder="Ex: 100.00" />
+      <div style="display:flex; justify-content:space-between; font-size:1.2rem; color: var(--success);">
+        <span>Troco:</span>
+        <strong id="changeValueDisplay">R$ 0,00</strong>
+      </div>
+      <div style="display:flex; gap:10px; margin-top: 8px;">
+        <button class="btn btn-outline" style="flex:1;" id="cancelPaymentBtn">Cancelar</button>
+        <button class="btn btn-accent" style="flex:1;" id="confirmSaleBtn">Confirmar & Gerar Cupom</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Comprovante Térmico 320px -->
+  <div class="modal-overlay" id="receiptModal">
+    <div class="receipt-wrapper">
+      <div class="thermal-receipt" id="thermalReceiptArea">
+        <!-- Preenchido via JS -->
+      </div>
+      <div class="receipt-actions">
+        <button class="btn btn-accent" style="width: 320px;" onclick="window.print()">🖨️ Imprimir Comprovante</button>
+        <button class="btn btn-outline" style="width: 320px; background: #1e2028; color: #fff;" id="closeReceiptBtn">Fechar Comprovante (Nova Venda)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
