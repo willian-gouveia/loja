@@ -18,6 +18,16 @@ let state = {
   carrinho: []
 };
 
+function showToast(msg) {
+  const container = document.getElementById('toastContainer');
+  if (!container) return;
+  const el = document.createElement('div');
+  el.className = 'toast-msg';
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => el.remove(), 5000);
+}
+
 // =========================================================================
 // 1. RELÓGIO EM TEMPO REAL E ALTERNÂNCIA DE TEMA
 // =========================================================================
@@ -72,6 +82,7 @@ function initSellerSession() {
     localStorage.setItem('session_sales_count', '0');
     badge.textContent = `Vendedor: ${inputVal}`;
     modal.classList.remove('active');
+    showToast(`Sessão iniciada para ${inputVal}`);
   };
 
   document.getElementById('closeSessionBtn').onclick = async () => {
@@ -103,6 +114,13 @@ function getApiUrl() {
   return localStorage.getItem('gas_api_url') || DEFAULT_GAS_URL;
 }
 
+function saveLocalCache() {
+  localStorage.setItem('cached_sheets_data', JSON.stringify({
+    empresa: state.empresa,
+    produtos: state.produtos
+  }));
+}
+
 async function loadDataFromSheets() {
   const banner = document.getElementById('statusBanner');
   const apiUrl = getApiUrl();
@@ -119,10 +137,7 @@ async function loadDataFromSheets() {
     state.empresa = { ...state.empresa, ...data.empresa, ...(localSettings || {}) };
     state.produtos = data.produtos || [];
 
-    localStorage.setItem('cached_sheets_data', JSON.stringify({
-      empresa: state.empresa,
-      produtos: state.produtos
-    }));
+    saveLocalCache();
     banner.style.display = 'none';
   } catch (err) {
     const cached = JSON.parse(localStorage.getItem('cached_sheets_data') || 'null');
@@ -134,10 +149,10 @@ async function loadDataFromSheets() {
     } else {
       if (localSettings) state.empresa = { ...state.empresa, ...localSettings };
       state.produtos = [
-        { codigo: 'EX01', nome: 'Produto Exemplo 1', preco: 29.90, descricao: 'Configure sua planilha em ⚙️' },
+        { codigo: 'EX01', nome: 'Produto Exemplo 1', preco: 29.90, descricao: 'Edite ou adicione produtos acima' },
         { codigo: 'EX02', nome: 'Produto Exemplo 2', preco: 49.90, descricao: 'Item demonstrativo' }
       ];
-      banner.textContent = 'ℹ️ Conecte a URL da planilha em Configurações para sincronizar seu catálogo real.';
+      banner.textContent = 'ℹ️ Conecte a URL da planilha em Configurações para sincronizar com o Google Sheets.';
       banner.style.display = 'block';
     }
   }
@@ -163,7 +178,101 @@ async function sendToGoogleSheets(payload) {
 }
 
 // =========================================================================
-// 4. CARTÃO DIGITAL & DOWNLOAD .VCF
+// 4. CRUD DE PRODUTOS (Criar, Editar e Excluir na Planilha e Cache)
+// =========================================================================
+const crudModal = document.getElementById('productCrudModal');
+const crudForm = document.getElementById('productCrudForm');
+
+document.getElementById('openNewProductModalBtn').onclick = () => {
+  document.getElementById('crudModalTitle').textContent = 'Novo Produto';
+  document.getElementById('crudOriginalCode').value = '';
+  crudForm.reset();
+  crudModal.classList.add('active');
+};
+
+document.getElementById('cancelCrudBtn').onclick = () => {
+  crudModal.classList.remove('active');
+};
+
+function openEditProductModal(prod) {
+  document.getElementById('crudModalTitle').textContent = 'Editar Produto';
+  document.getElementById('crudOriginalCode').value = prod.codigo;
+  document.getElementById('crudCodeInput').value = prod.codigo;
+  document.getElementById('crudNameInput').value = prod.nome;
+  document.getElementById('crudPriceInput').value = prod.preco;
+  document.getElementById('crudDescInput').value = prod.descricao || '';
+  crudModal.classList.add('active');
+}
+
+async function deleteProduct(prod) {
+  if (!confirm(`Tem certeza que deseja excluir o produto "${prod.nome}" (${prod.codigo})?`)) return;
+
+  state.produtos = state.produtos.filter(p => p.codigo !== prod.codigo);
+  state.carrinho = state.carrinho.filter(c => c.codigo !== prod.codigo);
+  saveLocalCache();
+  renderCatalog(state.produtos);
+  populateQuickAddDatalist();
+  renderCart();
+
+  await sendToGoogleSheets({
+    acao: 'excluir_produto',
+    codigo: prod.codigo
+  });
+
+  showToast(`Produto ${prod.codigo} excluído!`);
+}
+
+crudForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const originalCode = document.getElementById('crudOriginalCode').value.trim();
+  const codigo = document.getElementById('crudCodeInput').value.trim();
+  const nome = document.getElementById('crudNameInput').value.trim();
+  const preco = parseFloat(document.getElementById('crudPriceInput').value) || 0;
+  const descricao = document.getElementById('crudDescInput').value.trim();
+
+  if (!codigo || !nome) return;
+
+  const isEdit = Boolean(originalCode);
+
+  if (isEdit) {
+    const idx = state.produtos.findIndex(p => p.codigo === originalCode);
+    if (idx !== -1) {
+      state.produtos[idx] = { codigo, nome, preco, descricao };
+    }
+    // Atualiza também se estiver no carrinho
+    const cartIdx = state.carrinho.findIndex(c => c.codigo === originalCode);
+    if (cartIdx !== -1) {
+      state.carrinho[cartIdx] = { ...state.carrinho[cartIdx], codigo, nome, preco, descricao };
+      renderCart();
+    }
+  } else {
+    const existsIdx = state.produtos.findIndex(p => p.codigo.toLowerCase() === codigo.toLowerCase());
+    if (existsIdx !== -1) {
+      state.produtos[existsIdx] = { codigo, nome, preco, descricao };
+    } else {
+      state.produtos.push({ codigo, nome, preco, descricao });
+    }
+  }
+
+  saveLocalCache();
+  renderCatalog(state.produtos);
+  populateQuickAddDatalist();
+  crudModal.classList.remove('active');
+
+  await sendToGoogleSheets({
+    acao: isEdit ? 'editar_produto' : 'criar_produto',
+    codigoOriginal: originalCode || codigo,
+    codigo,
+    nome,
+    preco,
+    descricao
+  });
+
+  showToast(isEdit ? `Produto ${codigo} atualizado!` : `Produto ${codigo} cadastrado!`);
+};
+
+// =========================================================================
+// 5. CARTÃO DIGITAL & DOWNLOAD .VCF
 // =========================================================================
 function renderBrandAndVCard() {
   const emp = state.empresa;
@@ -196,10 +305,11 @@ document.getElementById('downloadVcfBtn').onclick = () => {
   link.href = URL.createObjectURL(blob);
   link.download = `${emp.nome.replace(/\s+/g, '_')}.vcf`;
   link.click();
+  showToast('Arquivo .vcf baixado com sucesso!');
 };
 
 // =========================================================================
-// 5. CATÁLOGO, BUSCA RÁPIDA E CARRINHO
+// 6. CATÁLOGO, BUSCA RÁPIDA E CARRINHO
 // =========================================================================
 function formatBRL(val) {
   return Number(val).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -208,21 +318,33 @@ function formatBRL(val) {
 function renderCatalog(list) {
   const grid = document.getElementById('productsGrid');
   grid.innerHTML = '';
+  if (list.length === 0) {
+    grid.innerHTML = '<p style="color: var(--text-secondary);">Nenhum produto encontrado.</p>';
+    return;
+  }
   list.forEach(prod => {
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
       <div>
-        <span class="product-code">#${prod.codigo}</span>
-        <h4 style="margin: 4px 0;">${prod.nome}</h4>
+        <div class="product-card-top">
+          <span class="product-code">#${prod.codigo}</span>
+          <div class="crud-mini-actions">
+            <button type="button" class="icon-btn edit-prod-btn" title="Editar produto">✏️</button>
+            <button type="button" class="icon-btn del del-prod-btn" title="Excluir produto">🗑️</button>
+          </div>
+        </div>
+        <h4 style="margin: 6px 0 4px;">${prod.nome}</h4>
         <p style="font-size: 0.8rem; color: var(--text-secondary);">${prod.descricao || ''}</p>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
         <span class="product-price">${formatBRL(prod.preco)}</span>
-        <button class="btn btn-accent" style="padding: 6px 12px;">+ Adicionar</button>
+        <button type="button" class="btn btn-accent add-cart-btn" style="padding: 6px 12px;">+ Adicionar</button>
       </div>
     `;
-    card.querySelector('button').onclick = () => addToCart(prod);
+    card.querySelector('.edit-prod-btn').onclick = () => openEditProductModal(prod);
+    card.querySelector('.del-prod-btn').onclick = () => deleteProduct(prod);
+    card.querySelector('.add-cart-btn').onclick = () => addToCart(prod);
     grid.appendChild(card);
   });
 }
@@ -260,7 +382,7 @@ document.getElementById('quickAddBtn').onclick = () => {
     addToCart(found);
     input.value = '';
   } else {
-    alert('Produto não encontrado pelo código ou nome.');
+    showToast('Produto não encontrado pelo código ou nome.');
   }
 };
 
@@ -312,10 +434,10 @@ function renderCart() {
 }
 
 // =========================================================================
-// 6. PAGAMENTO EM DINHEIRO, TROCO E CUPOM TÉRMICO (320px)
+// 7. PAGAMENTO EM DINHEIRO, TROCO E CUPOM TÉRMICO (320px)
 // =========================================================================
 document.getElementById('openPaymentModalBtn').onclick = () => {
-  if (state.carrinho.length === 0) return alert('Adicione itens ao carrinho primeiro.');
+  if (state.carrinho.length === 0) return showToast('Adicione itens ao carrinho primeiro.');
   const total = getCartTotal();
   document.getElementById('modalTotalValue').textContent = formatBRL(total);
   document.getElementById('cashReceivedInput').value = total.toFixed(2);
@@ -337,7 +459,7 @@ document.getElementById('cancelPaymentBtn').onclick = () => {
 document.getElementById('confirmSaleBtn').onclick = async () => {
   const total = getCartTotal();
   const received = parseFloat(document.getElementById('cashReceivedInput').value) || total;
-  if (received < total) return alert('O valor recebido é menor que o total da venda.');
+  if (received < total) return showToast('O valor recebido é menor que o total da venda.');
 
   const change = received - total;
   const seller = localStorage.getItem('active_seller_name') || 'Vendedor';
@@ -345,6 +467,7 @@ document.getElementById('confirmSaleBtn').onclick = async () => {
   const itemsSummary = state.carrinho.map(i => `${i.qtd}x ${i.nome}`).join(', ');
 
   await sendToGoogleSheets({
+    acao: 'pedido',
     vendedor: seller,
     cliente: customer,
     itens: itemsSummary,
@@ -416,10 +539,10 @@ document.getElementById('closeReceiptBtn').onclick = () => {
 };
 
 // =========================================================================
-// 7. PEDIDO VIA WHATSAPP (wa.me)
+// 8. PEDIDO VIA WHATSAPP (wa.me)
 // =========================================================================
 document.getElementById('sendWhatsAppBtn').onclick = async () => {
-  if (state.carrinho.length === 0) return alert('Adicione itens ao carrinho primeiro.');
+  if (state.carrinho.length === 0) return showToast('Adicione itens ao carrinho primeiro.');
 
   const emp = state.empresa;
   const seller = localStorage.getItem('active_seller_name') || 'Atendimento';
@@ -428,6 +551,7 @@ document.getElementById('sendWhatsAppBtn').onclick = async () => {
   const itemsList = state.carrinho.map(i => `• ${i.qtd}x ${i.nome} (${formatBRL(i.qtd * i.preco)})`).join('\n');
 
   await sendToGoogleSheets({
+    acao: 'pedido',
     vendedor: seller,
     cliente: customer,
     itens: state.carrinho.map(i => `${i.qtd}x ${i.nome}`).join(', '),
@@ -449,10 +573,10 @@ document.getElementById('sendWhatsAppBtn').onclick = async () => {
 };
 
 // =========================================================================
-// 8. GERAÇÃO DE ETIQUETAS COM QR CODE EM FOLHA A4 (3 COLUNAS x 4 LINHAS)
+// 9. GERAÇÃO DE ETIQUETAS COM QR CODE EM FOLHA A4 (3 COLUNAS x 4 LINHAS)
 // =========================================================================
 document.getElementById('generateLabelsPdfBtn').onclick = () => {
-  if (state.produtos.length === 0) return alert('Nenhum produto disponível para gerar etiquetas.');
+  if (state.produtos.length === 0) return showToast('Nenhum produto disponível para gerar etiquetas.');
 
   const emp = state.empresa;
   const seller = localStorage.getItem('active_seller_name') || 'N/A';

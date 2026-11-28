@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
+  <div class="toast-container" id="toastContainer"></div>
+
   <header class="app-header glass-panel">
     <div class="brand-area">
       <div class="brand-logo">⚙️</div>
@@ -53,11 +55,19 @@
       </div>
 
       <button type="submit" class="btn btn-accent" style="margin-top: 8px;">💾 Salvar Configurações</button>
-      <p id="saveFeedback" style="color: var(--success); font-size: 0.9rem; display: none;">Configurações salvas! Elas já refletem no cupom, relatórios e cartão.</p>
     </form>
   </main>
 
   <script>
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-msg';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 5000);
+    }
+
     const savedTheme = localStorage.getItem('app_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     const themeBtn = document.getElementById('themeToggleBtn');
@@ -93,9 +103,7 @@
       const apiUrl = document.getElementById('setApiUrl').value.trim();
       if (apiUrl) localStorage.setItem('gas_api_url', apiUrl);
 
-      const fb = document.getElementById('saveFeedback');
-      fb.style.display = 'block';
-      setTimeout(() => fb.style.display = 'none', 3000);
+      showToast('Configurações salvas! Já refletem no cupom, relatórios e cartão.');
     };
   </script>
 </body>

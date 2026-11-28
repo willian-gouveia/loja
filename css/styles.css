@@ -110,7 +110,7 @@
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
   overflow-y: auto;
   padding-right: 4px;
@@ -131,6 +131,39 @@
 .product-card:hover {
   border-color: var(--accent);
   transform: translateY(-2px);
+}
+
+.product-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.crud-mini-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
+  border-radius: 6px;
+  padding: 3px 7px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.icon-btn.del:hover {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .product-code {
@@ -213,7 +246,7 @@
 
 .modal-box {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   padding: 24px;
   display: flex;
   flex-direction: column;
