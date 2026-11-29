@@ -9,38 +9,55 @@ const STORAGE_KEYS = {
   DB_CACHE: 'vcard_db_cache_v1'
 };
 
-const DEFAULT_SETTINGS = {
-  brandName: 'Sua Marca',
-  cnpj: '00.000.000/0001-00',
-  email: 'w.g08@hotmail.com',
-  pix: '5521993768714',
-  phone: '5521993768714',
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec',
-  adminEmail: 'gouveiawillian21@gmail.com',
-  adminPasswordHash: '', // definido no primeiro acesso ou padrão 'admin123'
-  feePix: 0.0,
-  feeDebit: 1.50,
-  feeCreditSpot: 3.20,
-  feeCreditInstallments: {
-    '2': 4.50,
-    '3': 5.50,
-    '4': 6.50,
-    '5': 7.50,
-    '6': 8.50,
-    '10': 11.50,
-    '12': 13.50
-  },
-  returnReasons: [
-    'Produto com defeito de fabricação',
-    'Tamanho ou modelo incorreto',
-    'Arrependimento da compra (7 dias)',
-    'Avaria no transporte / embalagem',
-    'Item entregue diferente do pedido'
-  ],
-  trialStartDate: '',
-  permanentLicenseCode: '',
-  isPermanentActive: false
+export const CONFIG = {
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec'
 };
+
+export async function carregarConfiguracoesPublicas() {
+  if (!CONFIG.appsScriptUrl) {
+    throw new Error('appsScriptUrl não configurada no api.js');
+  }
+
+  const response = await fetch(`${CONFIG.appsScriptUrl}?action=getConfig`);
+  if (!response.ok) {
+    throw new Error('Falha ao buscar configurações na planilha');
+  }
+
+  return await response.json();
+}
+
+// const DEFAULT_SETTINGS = {
+//   brandName: 'Sua Marca',
+//   cnpj: '00.000.000/0001-00',
+//   email: 'w.g08@hotmail.com',
+//   pix: '5521993768714',
+//   phone: '5521993768714',
+//   appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec',
+//   adminEmail: 'gouveiawillian21@gmail.com',
+//   adminPasswordHash: '', // definido no primeiro acesso ou padrão 'admin123'
+//   feePix: 0.0,
+//   feeDebit: 1.50,
+//   feeCreditSpot: 3.20,
+//   feeCreditInstallments: {
+//     '2': 4.50,
+//     '3': 5.50,
+//     '4': 6.50,
+//     '5': 7.50,
+//     '6': 8.50,
+//     '10': 11.50,
+//     '12': 13.50
+//   },
+//   returnReasons: [
+//     'Produto com defeito de fabricação',
+//     'Tamanho ou modelo incorreto',
+//     'Arrependimento da compra (7 dias)',
+//     'Avaria no transporte / embalagem',
+//     'Item entregue diferente do pedido'
+//   ],
+//   trialStartDate: '',
+//   permanentLicenseCode: '',
+//   isPermanentActive: false
+// };
 
 const DEFAULT_DB = {
   Produtos: [
