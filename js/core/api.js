@@ -4,7 +4,7 @@
  * com cache local (localStorage) sem quebrar o fluxo e permitindo sincronização posterior.
  */
 
-const DEFAULT_SETTINGS = {
+const STORAGE_KEYS = {
   SETTINGS: 'vcard_settings_v1',
   DB_CACHE: 'vcard_db_cache_v1'
 };
