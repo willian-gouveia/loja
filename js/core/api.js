@@ -59,6 +59,51 @@ export async function carregarConfiguracoesPublicas() {
 //   isPermanentActive: false
 // };
 
+function doGet(e) {
+  const action = e.parameter.action;
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Configuracoes'); // ajuste o nome da aba
+  
+  if (action === 'getConfig') {
+    // Exemplo supondo chave na coluna A e valor na coluna B
+    const data = sheet.getDataRange().getValues();
+    const config = {};
+    const camposPublicos = ['brandName', 'cnpj', 'email', 'pix', 'phone'];
+    
+    for (let i = 1; i < data.length; i++) {
+      const chave = data[i][0];
+      if (camposPublicos.includes(chave)) {
+        config[chave] = data[i][1];
+      }
+    }
+    
+    return ContentService
+      .createTextOutput(JSON.stringify(config))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents);
+  
+  if (payload.action === 'login') {
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Configuracoes');
+    const data = sheet.getDataRange().getValues();
+    let adminEmail = '';
+    let adminPasswordHash = '';
+    
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === 'adminEmail') adminEmail = data[i][1];
+      if (data[i][0] === 'adminPasswordHash') adminPasswordHash = data[i][1];
+    }
+    
+    const valido = (payload.email === adminEmail && payload.passwordHash === adminPasswordHash);
+    
+    return ContentService
+      .createTextOutput(JSON.stringify({ autenticado: valido }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
 const DEFAULT_DB = {
   Produtos: [
     {
