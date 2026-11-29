@@ -16,9 +16,9 @@ const DEFAULT_SETTINGS = {
   pix: '5521993768714',
   phone: '21993768714',
   appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec',
-  adminEmail: 'admin@gmail.com',
+  adminEmail: 'gouveiawillian21@gmail.com',
   adminPasswordHash: '', // definido no primeiro acesso ou padrão 'admin123'
-  feePix: 0.99,
+  feePix: 0.0,
   feeDebit: 1.50,
   feeCreditSpot: 3.20,
   feeCreditInstallments: {
