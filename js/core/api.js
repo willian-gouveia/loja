@@ -12,9 +12,9 @@ const STORAGE_KEYS = {
 const DEFAULT_SETTINGS = {
   brandName: 'Sua Marca',
   cnpj: '00.000.000/0001-00',
-  email: 'contato@suamarca.com.br',
-  pix: 'contato@suamarca.com.br',
-  phone: '5511999999999',
+  email: 'w.g08@hotmail.com',
+  pix: '5521993768714',
+  phone: '5521993768714',
   appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec',
   adminEmail: 'admin@gmail.com',
   adminPasswordHash: '', // definido no primeiro acesso ou padrão 'admin123'
