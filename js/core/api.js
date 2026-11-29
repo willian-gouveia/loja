@@ -61,7 +61,7 @@ const DEFAULT_SETTINGS = {
 
 const DEFAULT_DB = {
   Produtos: [
-    /*{
+    {
       id: 'PROD-001',
       codigo: '1001',
       nome: 'Combo Diamante Premium',
@@ -85,7 +85,6 @@ const DEFAULT_DB = {
       imagem: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=300&q=80',
       ativo: true
     }
-    */
   ],
   Clientes: [],
   Vendas: [],
