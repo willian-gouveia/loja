@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUD de Devoluções Parciais</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header glass">
+    <div class="brand-area">
+      <div class="brand-logo" id="brand-initials">SM</div>
+      <div class="brand-info">
+        <h1 id="header-brand-name">Sua Marca</h1>
+        <div class="live-clock" id="live-clock">--/--/---- • --:--:--</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="manage.html" class="btn btn-secondary btn-sm">← Gestão</a>
+      <a href="admin.html" class="btn btn-secondary btn-sm">Terminal PDV</a>
+      <button id="btn-theme-toggle" class="btn btn-secondary btn-sm">☀️ Light</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Início</a>
+      <span class="sep">›</span>
+      <a href="manage.html">Gestão</a>
+      <span class="sep">›</span>
+      <strong>Devoluções</strong>
+    </nav>
+
+    <div class="grid-2">
+      <!-- Formulário de Devolução Parcial -->
+      <section class="glass" style="padding:22px;">
+        <h2 class="modal-title mb-2">↩️ Registrar Devolução Parcial</h2>
+        <form id="form-return-crud">
+          <div class="form-group">
+            <label for="ret-sale-select">1. Selecione a Venda *</label>
+            <select id="ret-sale-select" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="ret-item-select">2. Selecione o Item Vendido (Saldo Disponível) *</label>
+            <select id="ret-item-select" class="form-control" required></select>
+          </div>
+
+          <div class="form-group">
+            <label for="ret-qty-input">3. Quantidade a Devolver (até o saldo não devolvido) *</label>
+            <input type="number" id="ret-qty-input" class="form-control" min="1" step="1" required />
+          </div>
+
+          <div class="form-group">
+            <label for="ret-reason-select">4. Motivo Pré-definido (configurável em Settings) *</label>
+            <select id="ret-reason-select" class="form-control" required></select>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block mt-1">
+            ✅ Confirmar Devolução e Abater Saldo
+          </button>
+        </form>
+      </section>
+
+      <!-- Histórico de Devoluções -->
+      <section class="glass" style="padding:22px;">
+        <h2 class="modal-title mb-2">Devoluções Registradas</h2>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Item Vendido</th>
+                <th>Qtd. Dev.</th>
+                <th>Motivo</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="returns-crud-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/returns.js"></script>
+</body>
+</html>

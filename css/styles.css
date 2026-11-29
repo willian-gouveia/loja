@@ -1,12 +1,17 @@
-/* Header */
+/* ==========================================================================
+   STYLES.CSS - Layouts específicos, Terminal PDV, Catálogo vCard, Cupom 320px e Responsividade
+   ========================================================================== */
+
+/* Header Principal */
 .app-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   padding: 14px 24px;
-  margin: 12px 16px;
+  margin: 14px auto;
+  max-width: 1400px;
+  gap: 16px;
   flex-wrap: wrap;
-  gap: 12px;
 }
 
 .brand-area {
@@ -16,305 +21,541 @@
 }
 
 .brand-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--accent);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent-primary), #d97706);
   color: var(--accent-text);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
+  font-weight: 900;
   font-size: 1.2rem;
+  box-shadow: 0 4px 12px var(--accent-glow);
 }
 
-.header-controls {
+.brand-info h1 {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.live-clock {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.header-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.clock-badge {
-  font-variant-numeric: tabular-nums;
-  font-size: 0.85rem;
-  padding: 6px 12px;
-  border-radius: 8px;
-  background: var(--input-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--accent);
-  font-weight: 600;
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 20px 32px;
 }
 
-/* Cartão Digital vCard Banner */
-.vcard-banner {
-  margin: 0 16px 16px;
-  padding: 18px 24px;
+/* Banner de Aviso / Modo Offline */
+.offline-banner {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid var(--warning);
+  color: var(--text-primary);
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   INDEX.HTML - CATÁLOGO DIGITAL VCARD & PEDIDOS WHATSAPP
+   ========================================================================== */
+.vcard-hero {
+  padding: 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 20px;
 }
 
-.vcard-info h2 {
-  font-size: 1.25rem;
-  color: var(--accent);
-  margin-bottom: 4px;
-}
-
-.vcard-details {
+.vcard-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 14px;
+  margin-top: 8px;
   font-size: 0.88rem;
   color: var(--text-secondary);
-  margin-top: 6px;
 }
 
-.vcard-actions {
+.catalog-toolbar {
   display: flex;
-  gap: 10px;
+  gap: 12px;
+  margin-bottom: 20px;
   flex-wrap: wrap;
 }
 
-/* Layout Dividido: 55% Esquerda / 45% Direita */
-.main-split {
-  display: flex;
-  gap: 16px;
-  padding: 0 16px 24px;
-  height: calc(100vh - 210px);
-  min-height: 520px;
+.catalog-toolbar input {
+  flex: 1;
+  min-width: 240px;
 }
 
-.panel-left {
-  width: 55%;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.panel-right {
-  width: 45%;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.search-bar-group {
-  display: flex;
-  gap: 10px;
-}
-
-.products-grid {
+.catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-  overflow-y: auto;
-  padding-right: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
 }
 
 .product-card {
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: var(--input-bg);
+  padding: 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 8px;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  gap: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .product-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  border-color: var(--accent-primary);
 }
 
 .product-card-top {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
+  gap: 14px;
+  align-items: flex-start;
 }
 
-.crud-mini-actions {
-  display: flex;
-  gap: 4px;
-}
-
-.icon-btn {
-  background: transparent;
+.product-thumb {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--glass-border);
-  color: var(--text-secondary);
-  border-radius: 6px;
-  padding: 3px 7px;
-  font-size: 0.78rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  flex-shrink: 0;
 }
 
-.icon-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.icon-btn.del:hover {
-  border-color: var(--danger);
-  color: var(--danger);
+.product-details {
+  flex: 1;
+  min-width: 0;
 }
 
 .product-code {
   font-size: 0.75rem;
-  color: var(--accent);
+  color: var(--accent-primary);
   font-weight: 700;
-  letter-spacing: 0.5px;
+  font-family: var(--font-mono);
+}
+
+.product-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 2px 0 6px;
+  word-break: break-word;
 }
 
 .product-price {
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-/* Barra de rolagem no Carrinho */
-.cart-items-container {
-  flex: 1;
-  overflow-y: auto;
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  padding: 10px;
-  background: var(--input-bg);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-height: 320px;
-}
-
-.cart-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-  border-bottom: 1px solid var(--glass-border);
-  gap: 8px;
-}
-
-.cart-item:last-child {
-  border-bottom: none;
-}
-
-.cart-summary {
-  border-top: 1px solid var(--glass-border);
-  padding-top: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.total-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  color: var(--accent);
+  color: var(--accent-primary);
 }
 
-.checkout-buttons {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
-/* Modais */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(6px);
-  display: none;
+.qr-box {
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 8px;
+  width: 76px;
+  height: 76px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
-  padding: 16px;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  transition: transform 0.15s ease;
 }
 
-.modal-overlay.active {
+.qr-box:hover {
+  transform: scale(1.06);
+}
+
+.product-card-actions {
   display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
-.modal-box {
-  width: 100%;
-  max-width: 440px;
-  padding: 24px;
+.btn-whatsapp {
+  background: #25D366;
+  color: #0b1a10;
+  font-weight: 700;
+  flex: 1;
+}
+
+.btn-whatsapp:hover {
+  background: #20bd5a;
+}
+
+/* Barra Flutuante de Pedido WhatsApp do Cliente */
+.wa-floating-bar {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(94vw, 680px);
+  padding: 14px 20px;
+  z-index: 800;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--accent-primary);
+}
+
+/* ==========================================================================
+   ADMIN.HTML - CHECKOUT / CARRINHO ESTÁTICO COM SCROLL INTERNO EM Y
+   ========================================================================== */
+body.admin-static-body {
+  height: 100vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
-/* Comprovante Térmico 320px */
-.receipt-wrapper {
+.admin-header-compact {
+  flex-shrink: 0;
+  margin: 10px 16px 0;
+  padding: 10px 20px;
+}
+
+.admin-subbar {
+  flex-shrink: 0;
+  padding: 8px 20px 0;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Div principal que envolve produtos e carrinho com barra de rolagem em Y */
+.pos-workspace-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 20px 24px;
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pos-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.pos-products-panel,
+.pos-checkout-panel {
+  padding: 20px;
+}
+
+.pos-product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.pos-item-card {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pos-item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cart-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 330px;
+  overflow-y: auto;
+  margin: 12px 0;
+  padding-right: 4px;
+}
+
+.cart-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--input-bg);
+  border: 1px solid var(--glass-border);
+}
+
+.cart-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-summary-box {
+  border-top: 1px dashed var(--glass-border);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.summary-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+}
+
+.summary-total {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+  border-top: 1px solid var(--glass-border);
+  padding-top: 8px;
+}
+
+/* ==========================================================================
+   CUPOM TÉRMICO (320PX, COURIER, LINHAS PONTILHADAS, FUNDO ESCURO)
+   ========================================================================== */
+.receipt-overlay-content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
 }
 
 .thermal-receipt {
   width: 320px;
-  background: #fffdf5;
-  color: #111;
-  padding: 18px 14px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
-  border-radius: 4px;
-}
-
-.thermal-receipt, .thermal-receipt * {
-  font-family: 'Courier New', Courier, monospace !important;
+  background: #fffdf7;
+  color: #111111;
+  font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.35;
+  line-height: 1.4;
+  padding: 18px 14px;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+  border-radius: 2px;
 }
 
-.receipt-center {
-  text-align: center;
-}
-
-.receipt-divider {
+.thermal-receipt .center { text-align: center; }
+.thermal-receipt .right { text-align: right; }
+.thermal-receipt .bold { font-weight: 700; }
+.thermal-receipt .dashed {
   border-top: 1px dashed #222;
   margin: 8px 0;
 }
-
-.receipt-row {
-  display: flex;
-  justify-content: space-between;
-  margin: 3px 0;
-}
-
-.receipt-total {
-  font-size: 17px !important;
-  font-weight: 900 !important;
+.thermal-receipt .receipt-total {
+  font-size: 16px;
+  font-weight: 900;
   margin: 6px 0;
 }
+.thermal-receipt table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.thermal-receipt td {
+  vertical-align: top;
+  padding: 2px 0;
+}
 
-.receipt-actions {
+.receipt-actions-320 {
   width: 320px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-/* Responsividade Mobile */
+/* ==========================================================================
+   TABELAS DE GESTÃO E CRUD
+   ========================================================================== */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.data-table th {
+  color: var(--accent-primary);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.data-table tr:hover td {
+  background: var(--card-hover);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.payment-methods-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.pay-option-btn {
+  padding: 14px 10px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--glass-border);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.pay-option-btn.selected {
+  border-color: var(--accent-primary);
+  background: var(--accent-glow);
+  color: var(--accent-primary);
+}
+
+/* Tela de Bloqueio Trial Expirado */
+.lock-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  background: rgba(8, 9, 12, 0.96);
+  backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ==========================================================================
+   MEDIA QUERIES OBRIGATÓRIAS
+   ========================================================================== */
+@media (max-width: 1160px) {
+  .pos-grid {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .app-header {
+    padding: 12px 18px;
+  }
+}
+
 @media (max-width: 900px) {
-  .main-split {
-    flex-direction: column;
+  .pos-grid {
+    grid-template-columns: 1fr;
+  }
+  /* Em dispositivos menores/celulares, o painel de checkout aparece ACIMA da lista de produtos */
+  .pos-checkout-panel {
+    order: -1;
+  }
+  .pos-products-panel {
+    order: 1;
+  }
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  body.admin-static-body {
     height: auto;
+    min-height: 100vh;
+    overflow-y: auto;
   }
-  .panel-left, .panel-right {
+  .pos-workspace-scroll {
+    overflow-y: visible;
+    padding: 12px;
+  }
+  .catalog-grid {
+    grid-template-columns: 1fr;
+  }
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+  .vcard-hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 10px 14px;
+    margin: 8px;
+  }
+  .brand-info h1 {
+    font-size: 1.05rem;
+  }
+  .header-actions {
     width: 100%;
+    justify-content: space-between;
   }
-  .cart-items-container {
-    max-height: 260px;
+  .product-card-top {
+    flex-wrap: wrap;
+  }
+  .payment-methods-grid {
+    grid-template-columns: 1fr;
+  }
+  .wa-floating-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
   }
 }
 
@@ -323,10 +564,10 @@
   body * {
     visibility: hidden;
   }
-  #thermalReceiptArea, #thermalReceiptArea * {
+  #thermal-receipt-print, #thermal-receipt-print * {
     visibility: visible;
   }
-  #thermalReceiptArea {
+  #thermal-receipt-print {
     position: fixed;
     left: 0;
     top: 0;

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUD de Clientes</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="app-header glass">
+    <div class="brand-area">
+      <div class="brand-logo" id="brand-initials">SM</div>
+      <div class="brand-info">
+        <h1 id="header-brand-name">Sua Marca</h1>
+        <div class="live-clock" id="live-clock">--/--/---- • --:--:--</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="manage.html" class="btn btn-secondary btn-sm">← Gestão</a>
+      <a href="admin.html" class="btn btn-secondary btn-sm">Terminal PDV</a>
+      <button id="btn-theme-toggle" class="btn btn-secondary btn-sm">☀️ Light</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Início</a>
+      <span class="sep">›</span>
+      <a href="manage.html">Gestão</a>
+      <span class="sep">›</span>
+      <strong>Clientes</strong>
+    </nav>
+
+    <div class="grid-2">
+      <section class="glass" style="padding:22px;">
+        <h2 class="modal-title mb-2" id="cli-form-title">Cadastrar Novo Cliente</h2>
+        <form id="form-client-crud">
+          <input type="hidden" id="cli-id" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="cli-code">Código *</label>
+              <input type="text" id="cli-code" class="form-control" placeholder="C1001" required />
+            </div>
+            <div class="form-group">
+              <label for="cli-phone">Telefone / WhatsApp *</label>
+              <input type="tel" id="cli-phone" class="form-control" placeholder="11999999999" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cli-name">Nome Completo *</label>
+            <input type="text" id="cli-name" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cli-address">Endereço *</label>
+            <input type="text" id="cli-address" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cli-notes">Observações</label>
+            <textarea id="cli-notes" class="form-control" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="cli-pass">Senha (criptografada em SHA-256; deixe vazio na edição para manter)</label>
+            <input type="password" id="cli-pass" class="form-control" />
+          </div>
+
+          <div class="flex gap-1">
+            <button type="submit" class="btn btn-primary btn-block">💾 Salvar Cliente</button>
+            <button type="button" id="btn-cli-cancel" class="btn btn-secondary hidden">Cancelar</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="glass" style="padding:22px;">
+        <h2 class="modal-title mb-2">Base de Clientes Cadastrados</h2>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Nome / Telefone</th>
+                <th>Endereço</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="clients-crud-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/clients.js"></script>
+</body>
+</html>

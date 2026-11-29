@@ -1,173 +1,144 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cartão Digital & PDV WhatsApp</title>
+  <title>Catálogo Digital & Pedidos WhatsApp</title>
   <link rel="stylesheet" href="css/global.css" />
   <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
-
-  <div class="toast-container" id="toastContainer"></div>
-
-  <!-- Cabeçalho -->
-  <header class="app-header glass-panel">
+  <header class="app-header glass">
     <div class="brand-area">
-      <div class="brand-logo" id="brandInitials">SM</div>
-      <div>
-        <h1 id="headerBrandName" style="font-size: 1.2rem;">Sua Marca</h1>
-        <small id="sellerBadge" style="color: var(--text-secondary);">Vendedor: Não identificado</small>
+      <div class="brand-logo" id="brand-initials">SM</div>
+      <div class="brand-info">
+        <h1 id="header-brand-name">Sua Marca</h1>
+        <div class="live-clock" id="live-clock">--/--/---- • --:--:--</div>
       </div>
     </div>
 
-    <div class="header-controls">
-      <div class="clock-badge" id="liveClock">--/--/---- --:--:--</div>
-      <button class="btn btn-outline" id="themeToggleBtn">☀️ Light</button>
-      <a href="settings.html" class="btn btn-outline">⚙️ Configurações</a>
-      <button class="btn btn-danger" id="closeSessionBtn">Encerrar Sessão</button>
+    <div class="header-actions">
+      <div id="client-status-area" class="flex items-center gap-1"></div>
+      <button id="btn-theme-toggle" class="btn btn-secondary btn-sm">☀️ Light</button>
+      <a href="admin.html" class="btn btn-secondary btn-sm">Terminal PDV</a>
     </div>
   </header>
 
-  <!-- Banner Cartão Digital (vCard) -->
-  <section class="vcard-banner glass-panel">
-    <div class="vcard-info">
-      <h2 id="cardName">Sua Marca</h2>
-      <p id="cardDescription" style="font-size: 0.92rem;">Carregando informações do cartão...</p>
-      <div class="vcard-details">
-        <span id="cardPhone">📞 --</span>
-        <span id="cardAddress">📍 --</span>
-        <span id="cardObs">📝 --</span>
-        <span id="cardPix">💠 PIX: --</span>
-      </div>
-    </div>
-    <div class="vcard-actions">
-      <button class="btn btn-accent" id="downloadVcfBtn">📇 Salvar Contato (.vcf)</button>
-      <button class="btn btn-outline" id="generateLabelsPdfBtn">🏷️ Etiquetas QR Code (PDF)</button>
-    </div>
-  </section>
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <span>Início</span>
+      <span class="sep">›</span>
+      <strong>Catálogo Digital (vCard)</strong>
+    </nav>
 
-  <!-- Alerta de Cache / Erro -->
-  <div id="statusBanner" style="display:none; margin: 0 16px 12px; padding: 10px 16px; border-radius: 10px; background: rgba(255,215,0,0.15); border: 1px solid var(--accent); font-size: 0.85rem;"></div>
+    <div id="offline-warning" class="offline-banner hidden">
+      <span>⚠️ Integração Google Sheets não configurada em Settings. Exibindo dados locais.</span>
+      <a href="settings.html" class="btn btn-secondary btn-sm">Configurar</a>
+    </div>
 
-  <!-- Layout Dividido 55% / 45% -->
-  <main class="main-split">
-    <!-- Painel Esquerdo (55%): Catálogo, Busca e CRUD de Produtos -->
-    <section class="panel-left glass-panel">
-      <div class="search-bar-group">
-        <input type="text" id="catalogSearchInput" placeholder="Filtrar catálogo por nome ou código..." />
-        <button class="btn btn-accent" id="openNewProductModalBtn" style="white-space: nowrap;">+ Novo Produto</button>
+    <!-- Cartão Digital / vCard da Empresa -->
+    <section class="vcard-hero glass">
+      <div>
+        <span class="badge badge-accent">Cartão Digital Oficial • Pedidos via WhatsApp</span>
+        <h2 id="vcard-title" style="font-size:1.5rem; margin-top:6px;">Sua Marca</h2>
+        <div class="vcard-meta">
+          <span id="vcard-cnpj">CNPJ: --</span>
+          <span id="vcard-phone">WhatsApp: --</span>
+          <span id="vcard-email">E-mail: --</span>
+          <span id="vcard-pix">PIX: --</span>
+        </div>
       </div>
-      <div class="products-grid" id="productsGrid">
-        <!-- Renderizado via JS -->
+      <div class="flex gap-1 flex-wrap">
+        <button id="btn-save-vcard" class="btn btn-secondary">📇 Salvar Contato (.vcf)</button>
+        <button id="btn-open-auth-modal" class="btn btn-primary">👤 Entrar / Cadastrar Cliente</button>
       </div>
     </section>
 
-    <!-- Painel Direito (45%): Checkout / Carrinho -->
-    <section class="panel-right glass-panel">
-      <h3 style="font-size: 1.05rem;">🛒 Checkout / Carrinho</h3>
-      
-      <!-- Busca rápida para adicionar direto ao carrinho -->
-      <div class="search-bar-group">
-        <input type="text" id="quickAddInput" list="productsDatalist" placeholder="Buscar código ou nome para adicionar..." />
-        <datalist id="productsDatalist"></datalist>
-        <button class="btn btn-accent" id="quickAddBtn">+ Add</button>
-      </div>
-
-      <!-- Lista com barra de rolagem -->
-      <div class="cart-items-container" id="cartItemsContainer">
-        <p style="color: var(--text-secondary); text-align: center; margin-top: 40px;">Carrinho vazio</p>
-      </div>
-
-      <div class="cart-summary">
-        <input type="text" id="customerNameInput" placeholder="Nome do Cliente (opcional)" />
-        <div class="total-row">
-          <span>TOTAL</span>
-          <span id="cartTotalDisplay">R$ 0,00</span>
-        </div>
-        <div class="checkout-buttons">
-          <button class="btn btn-accent" id="openPaymentModalBtn">💵 Finalizar / Cupom</button>
-          <button class="btn btn-outline" id="sendWhatsAppBtn">📲 Pedir no WhatsApp</button>
-        </div>
-      </div>
+    <!-- Busca por Código ou Nome -->
+    <section class="catalog-toolbar">
+      <input
+        type="search"
+        id="catalog-search"
+        class="form-control"
+        placeholder="Buscar produto por código ou nome..."
+      />
+      <button id="btn-refresh-catalog" class="btn btn-secondary">🔄 Atualizar Vitrine</button>
     </section>
+
+    <!-- Vitrine de Produtos -->
+    <section id="catalog-grid" class="catalog-grid"></section>
   </main>
 
-  <!-- MODAL 1: Nome do Vendedor -->
-  <div class="modal-overlay" id="sellerModal">
-    <div class="modal-box glass-panel">
-      <h2 style="color: var(--accent);">Identificação do Vendedor</h2>
-      <p style="font-size: 0.9rem; color: var(--text-secondary);">
-        Informe seu nome para registrar nas vendas diárias, relatórios PDF e planilha.
-      </p>
-      <input type="text" id="sellerNameInput" placeholder="Digite seu nome (mín. 3 letras)" />
-      <small id="sellerErrorMsg" style="color: var(--danger); display: none;">O nome deve ter pelo menos 3 caracteres.</small>
-      <button class="btn btn-accent" id="saveSellerBtn">Iniciar Sessão</button>
+  <!-- Barra Flutuante de Pedido WhatsApp (Cliente Logado) -->
+  <div id="wa-order-bar" class="wa-floating-bar glass-elevated hidden">
+    <div>
+      <div style="font-size:0.82rem; color:var(--text-secondary);">
+        Carrinho WhatsApp (<span id="wa-cart-count">0</span> itens)
+      </div>
+      <div style="font-size:1.15rem; font-weight:800; color:var(--accent-primary);" id="wa-cart-total">
+        R$ 0,00
+      </div>
+    </div>
+    <div class="flex gap-1">
+      <button id="btn-clear-wa-cart" class="btn btn-secondary btn-sm">Limpar</button>
+      <button id="btn-send-wa-order" class="btn btn-whatsapp">📲 Finalizar Pedido no WhatsApp</button>
     </div>
   </div>
 
-  <!-- MODAL 2: Pagamento em Dinheiro e Cálculo de Troco -->
-  <div class="modal-overlay" id="paymentModal">
-    <div class="modal-box glass-panel">
-      <h2 style="color: var(--accent);">Pagamento & Troco</h2>
-      <div style="display:flex; justify-content:space-between; font-size:1.1rem;">
-        <span>Total da Venda:</span>
-        <strong id="modalTotalValue">R$ 0,00</strong>
+  <!-- Modal de Login / Cadastro Obrigatório para Pedidos -->
+  <div id="auth-modal" class="modal-backdrop">
+    <div class="modal-box glass-elevated">
+      <div class="modal-header">
+        <h3 class="modal-title">Acesso do Cliente</h3>
+        <button id="btn-close-auth-modal" class="toast-close">&times;</button>
       </div>
-      <label style="font-size: 0.85rem; color: var(--text-secondary);">Valor Recebido em Dinheiro (R$):</label>
-      <input type="number" step="0.01" id="cashReceivedInput" placeholder="Ex: 100.00" />
-      <div style="display:flex; justify-content:space-between; font-size:1.2rem; color: var(--success);">
-        <span>Troco:</span>
-        <strong id="changeValueDisplay">R$ 0,00</strong>
+
+      <div class="flex gap-1 mb-2">
+        <button id="tab-login" class="btn btn-primary btn-block">Já tenho cadastro (Login)</button>
+        <button id="tab-register" class="btn btn-secondary btn-block">Quero me cadastrar</button>
       </div>
-      <div style="display:flex; gap:10px; margin-top: 8px;">
-        <button class="btn btn-outline" style="flex:1;" id="cancelPaymentBtn">Cancelar</button>
-        <button class="btn btn-accent" style="flex:1;" id="confirmSaleBtn">Confirmar & Gerar Cupom</button>
-      </div>
+
+      <!-- Formulário Login -->
+      <form id="form-client-login">
+        <div class="form-group">
+          <label for="login-phone">Telefone / WhatsApp (com DDD)</label>
+          <input type="tel" id="login-phone" class="form-control" placeholder="11999999999" required />
+        </div>
+        <div class="form-group">
+          <label for="login-pass">Senha</label>
+          <input type="password" id="login-pass" class="form-control" placeholder="Sua senha" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-1">Entrar para Pedir</button>
+      </form>
+
+      <!-- Formulário Cadastro -->
+      <form id="form-client-register" class="hidden">
+        <div class="form-group">
+          <label for="reg-name">Nome Completo *</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="Seu nome" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Telefone / WhatsApp (com DDD) *</label>
+          <input type="tel" id="reg-phone" class="form-control" placeholder="11999999999" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-address">Endereço Completo para Entrega *</label>
+          <input type="text" id="reg-address" class="form-control" placeholder="Rua, número, bairro, cidade" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-notes">Observações</label>
+          <textarea id="reg-notes" class="form-control" rows="2" placeholder="Ponto de referência, complemento..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Senha (será criptografada) *</label>
+          <input type="password" id="reg-pass" class="form-control" minlength="4" placeholder="Crie uma senha" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block mt-1">Concluir Cadastro</button>
+      </form>
     </div>
   </div>
 
-  <!-- MODAL 3: Comprovante Térmico 320px -->
-  <div class="modal-overlay" id="receiptModal">
-    <div class="receipt-wrapper">
-      <div class="thermal-receipt" id="thermalReceiptArea">
-        <!-- Preenchido via JS -->
-      </div>
-      <div class="receipt-actions">
-        <button class="btn btn-accent" style="width: 320px;" onclick="window.print()">🖨️ Imprimir Comprovante</button>
-        <button class="btn btn-outline" style="width: 320px; background: #1e2028; color: #fff;" id="closeReceiptBtn">Fechar Comprovante (Nova Venda)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 4: CRUD de Produtos (Criar / Editar) -->
-  <div class="modal-overlay" id="productCrudModal">
-    <form class="modal-box glass-panel" id="productCrudForm">
-      <h2 style="color: var(--accent);" id="crudModalTitle">Novo Produto</h2>
-      <input type="hidden" id="crudOriginalCode" />
-      <div>
-        <label style="font-size: 0.82rem; color: var(--text-secondary);">Código do Produto *</label>
-        <input type="text" id="crudCodeInput" placeholder="Ex: PROD04" required />
-      </div>
-      <div>
-        <label style="font-size: 0.82rem; color: var(--text-secondary);">Nome do Produto *</label>
-        <input type="text" id="crudNameInput" placeholder="Ex: Café Gourmet 500g" required />
-      </div>
-      <div>
-        <label style="font-size: 0.82rem; color: var(--text-secondary);">Preço (R$) *</label>
-        <input type="number" step="0.01" min="0" id="crudPriceInput" placeholder="Ex: 45.90" required />
-      </div>
-      <div>
-        <label style="font-size: 0.82rem; color: var(--text-secondary);">Descrição</label>
-        <input type="text" id="crudDescInput" placeholder="Detalhes opcionais do produto" />
-      </div>
-      <div style="display:flex; gap:10px; margin-top: 6px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" id="cancelCrudBtn">Cancelar</button>
-        <button type="submit" class="btn btn-accent" style="flex:1;">Salvar Produto</button>
-      </div>
-    </form>
-  </div>
-
-  <script src="js/app.js"></script>
+  <script type="module" src="js/pages/index.js"></script>
 </body>
 </html>

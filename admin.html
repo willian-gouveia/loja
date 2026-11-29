@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal PDV & Checkout</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body class="admin-static-body">
+  <!-- Cabeçalho Compacto Estático -->
+  <header class="app-header glass admin-header-compact">
+    <div class="brand-area">
+      <div class="brand-logo" id="brand-initials">SM</div>
+      <div class="brand-info">
+        <h1 id="header-brand-name">Sua Marca</h1>
+        <div class="live-clock" id="live-clock">--/--/---- • --:--:--</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="seller-badge" class="badge badge-accent">Vendedor: Não iniciado</span>
+      <button id="btn-close-seller-session" class="btn btn-warning btn-sm hidden">Encerrar Sessão</button>
+      <a href="manage.html" class="btn btn-secondary btn-sm">📊 Gestão</a>
+      <a href="settings.html" class="btn btn-secondary btn-sm">⚙️ Settings</a>
+      <a href="index.html" class="btn btn-secondary btn-sm">🛍️ Catálogo</a>
+      <button id="btn-theme-toggle" class="btn btn-secondary btn-sm">☀️ Light</button>
+      <button id="btn-admin-logout" class="btn btn-danger btn-sm">Sair</button>
+    </div>
+  </header>
+
+  <div class="admin-subbar">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Início</a>
+      <span class="sep">›</span>
+      <strong>Terminal Checkout / PDV</strong>
+      <span style="margin-left:auto; font-size:0.8rem;" id="session-open-time-label"></span>
+    </nav>
+  </div>
+
+  <!-- Div principal com rolagem exclusiva em Y -->
+  <main class="pos-workspace-scroll">
+    <div id="offline-warning" class="offline-banner hidden">
+      <span>⚠️ Modo Local: Configure a URL do Google Apps Script em Settings para sincronizar com a planilha.</span>
+      <a href="settings.html" class="btn btn-secondary btn-sm">Configurar</a>
+    </div>
+
+    <div class="pos-grid">
+      <!-- Painel Esquerdo: Busca, Scanner QR e Produtos -->
+      <section class="pos-products-panel glass">
+        <div class="flex justify-between items-center flex-wrap gap-1">
+          <h2 style="font-size:1.15rem;">Produtos & Leitor Óptico QR</h2>
+          <button id="btn-simulate-qr-input" class="btn btn-secondary btn-sm">📷 Simular Scanner QR (JSON)</button>
+        </div>
+
+        <div class="mt-1">
+          <input
+            type="search"
+            id="pos-search-input"
+            class="form-control"
+            placeholder="Buscar por código ou nome e pressionar Enter para adicionar..."
+          />
+        </div>
+
+        <div id="pos-product-list" class="pos-product-list"></div>
+      </section>
+
+      <!-- Painel Direito (Acima em Celulares): Carrinho e Checkout -->
+      <section class="pos-checkout-panel glass-elevated">
+        <div class="flex justify-between items-center">
+          <h2 style="font-size:1.15rem; color:var(--accent-primary);">🛒 Carrinho / Checkout</h2>
+          <span class="badge badge-accent" id="cart-items-counter">0 itens</span>
+        </div>
+
+        <div id="cart-items-list" class="cart-items-list">
+          <p class="text-muted" style="text-align:center; padding:24px 0;">Carrinho vazio. Escaneie ou clique em um produto.</p>
+        </div>
+
+        <div class="cart-summary-box">
+          <div class="summary-line">
+            <span>Subtotal:</span>
+            <strong id="cart-subtotal">R$ 0,00</strong>
+          </div>
+
+          <div class="form-group" style="margin: 6px 0;">
+            <label for="cart-discount-percent">Desconto (%)</label>
+            <input
+              type="number"
+              id="cart-discount-percent"
+              class="form-control"
+              min="0"
+              max="100"
+              step="0.5"
+              value="0"
+            />
+          </div>
+
+          <div class="summary-line text-danger">
+            <span>Desconto aplicado:</span>
+            <span id="cart-discount-value">- R$ 0,00</span>
+          </div>
+
+          <div class="summary-line summary-total">
+            <span>TOTAL:</span>
+            <span id="cart-total">R$ 0,00</span>
+          </div>
+
+          <button id="btn-open-payment-modal" class="btn btn-primary btn-block mt-1" disabled>
+            💳 Escolher Forma de Pagamento
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal 1: Login Administrador Gmail -->
+  <div id="admin-login-modal" class="modal-backdrop">
+    <div class="modal-box glass-elevated">
+      <div class="modal-header">
+        <h3 class="modal-title">🔐 Acesso Restrito - Administrador Gmail</h3>
+      </div>
+      <p class="text-muted mb-2" style="font-size:0.88rem;">
+        Somente a conta Gmail administradora configurada no sistema pode acessar o Checkout. (Padrão inicial: <code>admin@gmail.com</code> / <code>admin123</code>)
+      </p>
+      <form id="form-admin-login">
+        <div class="form-group">
+          <label for="admin-email-input">Conta Gmail do Administrador</label>
+          <input type="email" id="admin-email-input" class="form-control" placeholder="admin@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label for="admin-pass-input">Senha</label>
+          <input type="password" id="admin-pass-input" class="form-control" placeholder="••••••••" required />
+        </div>
+        <label class="flex items-center gap-1 mb-2" style="font-size:0.85rem; cursor:pointer;">
+          <input type="checkbox" id="admin-remember-gmail" checked />
+          Manter sessão Gmail conectada neste navegador
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Entrar no Terminal</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Abertura de Sessão do Vendedor (Obrigatório, min 3 chars) -->
+  <div id="seller-session-modal" class="modal-backdrop">
+    <div class="modal-box glass-elevated">
+      <div class="modal-header">
+        <h3 class="modal-title">👤 Abertura de Caixa / Sessão do Vendedor</h3>
+      </div>
+      <p class="text-muted mb-2" style="font-size:0.88rem;">
+        Informe o nome do vendedor responsável pelo turno. A hora de abertura será registrada automaticamente na planilha.
+      </p>
+      <form id="form-seller-session">
+        <div class="form-group">
+          <label for="seller-name-input">Nome do Vendedor (mínimo 3 caracteres) *</label>
+          <input
+            type="text"
+            id="seller-name-input"
+            class="form-control"
+            minlength="3"
+            placeholder="Ex.: Carlos Silva"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Iniciar Sessão de Vendas</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Pagamento (Sem forma pré-selecionada) -->
+  <div id="payment-modal" class="modal-backdrop">
+    <div class="modal-box glass-elevated">
+      <div class="modal-header">
+        <h3 class="modal-title">💳 Finalizar Pagamento</h3>
+        <button id="btn-close-payment-modal" class="toast-close">&times;</button>
+      </div>
+
+      <div class="summary-line mb-1">
+        <span>Valor Líquido Base:</span>
+        <strong id="pay-base-amount">R$ 0,00</strong>
+      </div>
+
+      <p style="font-size:0.85rem; color:var(--text-secondary);">
+        Selecione explicitamente a forma de pagamento:
+      </p>
+
+      <div class="payment-methods-grid">
+        <button type="button" class="pay-option-btn" data-method="Dinheiro">💵 Dinheiro</button>
+        <button type="button" class="pay-option-btn" data-method="PIX">💠 PIX</button>
+        <button type="button" class="pay-option-btn" data-method="Debito">💳 Cartão Débito</button>
+        <button type="button" class="pay-option-btn" data-method="Credito">💳 Cartão Crédito</button>
+      </div>
+
+      <!-- Detalhes dinâmicos por forma de pagamento -->
+      <div id="pay-details-dinheiro" class="hidden mt-1">
+        <div class="form-group">
+          <label for="cash-received-input">Valor Recebido em Dinheiro (R$)</label>
+          <input type="number" id="cash-received-input" class="form-control" step="0.01" min="0" />
+        </div>
+        <div class="summary-line">
+          <span>Troco a Devolver:</span>
+          <strong id="cash-change-display" class="text-success">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div id="pay-details-credito" class="hidden mt-1">
+        <div class="form-group">
+          <label for="credit-installments-select">Parcelamento Crédito</label>
+          <select id="credit-installments-select" class="form-control"></select>
+        </div>
+      </div>
+
+      <div id="pay-fee-summary" class="glass mt-2" style="padding:12px;">
+        <div class="summary-line">
+          <span>Taxa aplicada:</span>
+          <span id="pay-rate-display">0,00%</span>
+        </div>
+        <div class="summary-line">
+          <span>Acréscimo (fórmula divisão):</span>
+          <span id="pay-fee-amount-display">R$ 0,00</span>
+        </div>
+        <div class="summary-line summary-total mt-1">
+          <span>Total a Cobrar:</span>
+          <span id="pay-final-total-display">R$ 0,00</span>
+        </div>
+      </div>
+
+      <button id="btn-confirm-sale" class="btn btn-success btn-block mt-2" disabled>
+        ✅ Confirmar Venda e Emitir Cupom
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal 4: Cupom Fiscal / Térmico 320px -->
+  <div id="receipt-modal" class="modal-backdrop">
+    <div class="receipt-overlay-content">
+      <div id="thermal-receipt-print" class="thermal-receipt"></div>
+      <div class="receipt-actions-320">
+        <button id="btn-print-receipt" class="btn btn-primary btn-block">🖨️ Print (320px)</button>
+        <button id="btn-close-receipt" class="btn btn-secondary btn-block">Fechar Comprovante (Nova Venda)</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/pages/admin.js"></script>
+</body>
+</html>

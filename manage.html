@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Gestão</title>
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+  <header class="app-header glass">
+    <div class="brand-area">
+      <div class="brand-logo" id="brand-initials">SM</div>
+      <div class="brand-info">
+        <h1 id="header-brand-name">Sua Marca</h1>
+        <div class="live-clock" id="live-clock">--/--/---- • --:--:--</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="admin.html" class="btn btn-secondary btn-sm">Terminal PDV</a>
+      <a href="settings.html" class="btn btn-secondary btn-sm">⚙️ Settings</a>
+      <button id="btn-theme-toggle" class="btn btn-secondary btn-sm">☀️ Light</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="index.html">Início</a>
+      <span class="sep">›</span>
+      <a href="admin.html">Terminal PDV</a>
+      <span class="sep">›</span>
+      <strong>Gestão</strong>
+    </nav>
+
+    <!-- Acesso às Páginas CRUD Separadas -->
+    <section class="grid-3 mb-2">
+      <a href="products.html" class="glass product-card" style="text-decoration:none; color:inherit;">
+        <h3 class="modal-title">📦 CRUD de Produtos</h3>
+        <p class="text-muted">Cadastrar, editar, ativar/desativar e excluir produtos com imagem URL ou Base64.</p>
+        <span class="btn btn-primary btn-sm mt-1">Acessar Produtos →</span>
+      </a>
+
+      <a href="clients.html" class="glass product-card" style="text-decoration:none; color:inherit;">
+        <h3 class="modal-title">👥 CRUD de Clientes</h3>
+        <p class="text-muted">Gerenciar clientes cadastrados no catálogo WhatsApp e atualizar senhas criptografadas.</p>
+        <span class="btn btn-primary btn-sm mt-1">Acessar Clientes →</span>
+      </a>
+
+      <a href="returns.html" class="glass product-card" style="text-decoration:none; color:inherit;">
+        <h3 class="modal-title">↩️ CRUD de Devoluções</h3>
+        <p class="text-muted">Registrar devoluções parciais por item vendido com motivo pré-definido e abate automático.</p>
+        <span class="btn btn-primary btn-sm mt-1">Acessar Devoluções →</span>
+      </a>
+    </section>
+
+    <!-- Relatórios PDF, CSV e Etiquetas A4 -->
+    <section class="glass mb-2" style="padding:20px;">
+      <h2 class="modal-title mb-2">📑 Relatórios Gerenciais & Etiquetas A4</h2>
+      <div class="grid-2 mb-2">
+        <div class="form-group">
+          <label for="report-date-input">Data de Referência (Relatório Diário)</label>
+          <input type="date" id="report-date-input" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="report-month-input">Mês de Referência (Relatório Mensal / CSV)</label>
+          <input type="month" id="report-month-input" class="form-control" />
+        </div>
+      </div>
+
+      <div class="flex gap-1 flex-wrap">
+        <button id="btn-pdf-daily" class="btn btn-primary">📄 PDF Vendas Diário</button>
+        <button id="btn-pdf-monthly" class="btn btn-primary">📊 PDF Vendas Mensal</button>
+        <button id="btn-csv-monthly" class="btn btn-secondary">📥 Exportar CSV Mensal</button>
+        <button id="btn-pdf-labels" class="btn btn-warning">🏷️ Gerar Etiquetas A4 (3x4 QR Code)</button>
+      </div>
+    </section>
+
+    <!-- Visão Rápida de Produtos com Ativar/Desativar antes de Editar e Deletar -->
+    <section class="glass" style="padding:20px;">
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="modal-title">Controle Rápido de Produtos</h2>
+        <a href="products.html" class="btn btn-primary btn-sm">+ Novo Produto</a>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Produto</th>
+              <th>Preço</th>
+              <th>Status</th>
+              <th>Ações (Ativar/Desativar • Editar • Deletar)</th>
+            </tr>
+          </thead>
+          <tbody id="manage-products-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/pages/manage.js"></script>
+</body>
+</html>
