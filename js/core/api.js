@@ -32,7 +32,7 @@ const DEFAULT_SETTINGS = {
   email: 'w.g08@hotmail.com',
   pix: '5521993768714',
   phone: '5521993768714',
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbxzuACLkkbgIlHCrkPn0QjppptFLOgrY6OmIc1d24lmIj0nZNdiq011-zkOa8ZmTnwFgQ/exec',
   adminEmail: 'gouveiawillian21@gmail.com',
   adminPasswordHash: '', // definido no primeiro acesso ou padrão 'admin123'
   feePix: 0.0,
