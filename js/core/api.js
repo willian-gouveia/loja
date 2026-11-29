@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
   email: 'contato@suamarca.com.br',
   pix: 'contato@suamarca.com.br',
   phone: '5511999999999',
-  appsScriptUrl: '',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec',
   adminEmail: 'admin@gmail.com',
   adminPasswordHash: '', // definido no primeiro acesso ou padrão 'admin123'
   feePix: 0.99,
