@@ -4,12 +4,12 @@
  * com cache local (localStorage) sem quebrar o fluxo e permitindo sincronização posterior.
  */
 
-const DEFAULT_SETTINGS = {
-  SETTINGS: 'vcard_settings_v1',
-  DB_CACHE: 'vcard_db_cache_v1'
-};
+// const DEFAULT_SETTINGS = {
+//   SETTINGS: 'vcard_settings_v1',
+//   DB_CACHE: 'vcard_db_cache_v1'
+// };
 
-export const CONFIG = {
+export const DEFAULT_SETTINGS = {
   appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec'
 };
 
