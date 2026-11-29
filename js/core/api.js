@@ -9,30 +9,13 @@ const STORAGE_KEYS = {
   DB_CACHE: 'vcard_db_cache_v1'
 };
 
-// export const DEFAULT_SETTINGS = {
-//   appsScriptUrl: 'https://script.google.com/macros/s/AKfycbxzuACLkkbgIlHCrkPn0QjppptFLOgrY6OmIc1d24lmIj0nZNdiq011-zkOa8ZmTnwFgQ/exec'
-// };
-
-// export async function carregarConfiguracoesPublicas() {
-//   if (!DEFAULT_SETTINGS.appsScriptUrl) {
-//     throw new Error('appsScriptUrl não configurada no api.js');
-//   }
-
-//   const response = await fetch(`${DEFAULT_SETTINGS.appsScriptUrl}?action=getConfig`);
-//   if (!response.ok) {
-//     throw new Error('Falha ao buscar configurações na planilha');
-//   }
-
-//   return await response.json();
-// }
-
 const DEFAULT_SETTINGS = {
   brandName: 'Sua Marca',
   cnpj: '00.000.000/0001-00',
   email: 'w.g08@hotmail.com',
   pix: '5521993768714',
   phone: '5521993768714',
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbxzuACLkkbgIlHCrkPn0QjppptFLOgrY6OmIc1d24lmIj0nZNdiq011-zkOa8ZmTnwFgQ/exec',
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbxvrzazRTsUNnIpB3gLHNQUSb5bp4DoRGRZWxdGwfCTMjk1vm3yUAi_OHrvQQJ-h_QGCQ/exec',
   adminEmail: 'gouveiawillian21@gmail.com',
   adminPasswordHash: '', // definido no primeiro acesso ou padrão 'admin123'
   feePix: 0.0,
