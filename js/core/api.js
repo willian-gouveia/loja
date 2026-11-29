@@ -10,7 +10,7 @@
 // };
 
 export const DEFAULT_SETTINGS = {
-  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbySta015BF9UzWqylpTe5Nrr2xvytjE3ov1dPVVfZ3Ska4YcV0PR8NhUp59Z1PUM9QBpw/exec'
+  appsScriptUrl: 'https://script.google.com/macros/s/AKfycbxzuACLkkbgIlHCrkPn0QjppptFLOgrY6OmIc1d24lmIj0nZNdiq011-zkOa8ZmTnwFgQ/exec'
 };
 
 export async function carregarConfiguracoesPublicas() {
@@ -61,7 +61,7 @@ export async function carregarConfiguracoesPublicas() {
 
 const DEFAULT_DB = {
   Produtos: [
-    {
+    /*{
       id: 'PROD-001',
       codigo: '1001',
       nome: 'Combo Diamante Premium',
@@ -85,6 +85,7 @@ const DEFAULT_DB = {
       imagem: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=300&q=80',
       ativo: true
     }
+    */
   ],
   Clientes: [],
   Vendas: [],
