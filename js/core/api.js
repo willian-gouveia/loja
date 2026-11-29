@@ -14,11 +14,11 @@ export const CONFIG = {
 };
 
 export async function carregarConfiguracoesPublicas() {
-  if (!CONFIG.appsScriptUrl) {
+  if (!DEFAULT_SETTINGS.appsScriptUrl) {
     throw new Error('appsScriptUrl não configurada no api.js');
   }
 
-  const response = await fetch(`${CONFIG.appsScriptUrl}?action=getConfig`);
+  const response = await fetch(`${DEFAULT_SETTINGS.appsScriptUrl}?action=getConfig`);
   if (!response.ok) {
     throw new Error('Falha ao buscar configurações na planilha');
   }
