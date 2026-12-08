@@ -133,12 +133,12 @@ function renderProducts(list) {
 }
 
 function handleClientOrderAction(productId, sendImmediately = false) {
-  const client = getLoggedClient();
-  if (!client) {
-    showToast('Apenas clientes cadastrados e logados podem efetuar pedidos. Faça login ou cadastre-se.', 'warning');
-    openAuthModal('login');
-    return;
-  }
+  // const client = getLoggedClient();
+  // if (!client) {
+  //   showToast('Apenas clientes cadastrados e logados podem efetuar pedidos. Faça login ou cadastre-se.', 'warning');
+  //   openAuthModal('login');
+  //   return;
+  // }
 
   const product = allProducts.find((p) => String(p.id) === String(productId));
   if (!product) {
