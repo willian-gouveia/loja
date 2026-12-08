@@ -127,9 +127,23 @@ function renderProducts(list) {
     btn.addEventListener('click', () => handleClientOrderAction(btn.dataset.id, false));
   });
 
-  grid.querySelectorAll('.btn-direct-wa').forEach((btn) => {
-    btn.addEventListener('click', () => handleClientOrderAction(btn.dataset.id, true));
+  // grid.querySelectorAll('.btn-direct-wa').forEach((btn) => {
+  //   btn.addEventListener('click', () => handleClientOrderAction(btn.dataset.id, true));
+  // });
+
+  grid.querySelectorAll(".btn-direct-wa").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const client = getLoggedClient();
+      if (!client) {
+        openAuthModal("login");
+        return;
+      }
+      if (!waCart.length) return;
+      sendWhatsAppOrder(client, waCart);
+    });
+    
   });
+  
 }
 
 function handleClientOrderAction(productId, sendImmediately = false) {
